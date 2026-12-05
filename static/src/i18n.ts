@@ -18,17 +18,22 @@ export function save(
     window[store].setItem(key, value);
   } catch {}
 }
+function localRules(pack: typeof zhCN, label: string) {
+  return {
+    ...pack,
+    home: { ...pack.home, backend: label },
+    analysis: { ...pack.analysis, backend: label },
+  };
+}
 const lang =
   read("localStorage", "moon-chess-locale-v1") ??
   (navigator.language.startsWith("zh") ? "zh-CN" : "en-US");
-void i18n
-  .use(initReactI18next)
-  .init({
-    lng: lang,
-    fallbackLng: "zh-CN",
-    resources: {
-      "zh-CN": { translation: zhCN },
-      "en-US": { translation: enUS },
-    },
-    interpolation: { prefix: "{", suffix: "}", escapeValue: false },
-  });
+void i18n.use(initReactI18next).init({
+  lng: lang,
+  fallbackLng: "zh-CN",
+  resources: {
+    "zh-CN": { translation: localRules(zhCN, "本地规则分析") },
+    "en-US": { translation: localRules(enUS, "Local rule analysis") },
+  },
+  interpolation: { prefix: "{", suffix: "}", escapeValue: false },
+});

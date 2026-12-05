@@ -10,7 +10,7 @@ npm run dev
 
 生产构建为 `npm run build`，输出在 `static/dist/`。用 `npm run preview` 可本地查看。打包时将 dist 的**内容**放入压缩包根目录，入口为 index.html。Bilibili Toy 和 Render Static 使用同一组相对路径文件。独立静态站配置示例为 [render-static.example.yaml](render-static.example.yaml)。构建从仓库根目录开始，因为视觉样式、图标、翻译和规则模块来自共享源码。Hash 路由无需服务端路径重写。
 
-游戏状态由落子序列重建。主题、语言和已看指南使用 localStorage，两个游戏模式在 sessionStorage 独立保存设置和棋谱。首访需要加载完整包。在 HTTPS 或 localhost 环境，service worker 安装成功后可离线刷新和调用 Hard worker。宿主如果禁用 service worker，可在已加载页面继续对局，离线重开取决于宿主资源缓存。玩具核心可直接运行，当前没有 SDK 初始化、登录或上报步骤。
+游戏状态由落子序列重建。主题、语言和已看指南使用 localStorage，两个游戏模式在 sessionStorage 独立保存设置和棋谱。首访需要加载完整包。在 HTTPS 或 localhost 环境，service worker 安装成功后可离线刷新和调用 Hard worker。宿主如果禁用 service worker，可在已加载页面继续对局，离线重开取决于宿主资源缓存。棋局可独立运行。Toy 容器安全区是唯一的 SDK 用途。
 
 ## 验证
 
@@ -48,7 +48,7 @@ MOON_BENCH_TABLE=/tmp/moon-table.gz npm test
 
 ## Toy 真机验收
 
-当前覆盖 Chromium 的桌面、窄屏以及禁用 service worker 的触摸 iframe 模拟。真机验收应在 Bilibili Android 和 iOS 客户端分别导入同一份包，检查资源前缀、首次与再次打开、前后台恢复、系统返回、弹窗焦点、触摸落子、Hard 首步及实际离线缓存。记录客户端版本、机型、worker/CSP 行为和首次可操作时间，之后再决定是否接入渠道 SDK。
+当前覆盖 Chromium 的桌面、窄屏以及禁用 service worker 的触摸 iframe 模拟。真机验收应在 Bilibili Android 和 iOS 客户端分别导入同一份包，检查资源前缀、首次与再次打开、前后台恢复、系统返回、弹窗焦点、触摸落子、Hard 首步及实际离线缓存。记录客户端版本、机型、worker/CSP 行为和首次可操作时间。
 
 ### Android 与 iOS 预览操作
 
@@ -57,3 +57,11 @@ MOON_BENCH_TABLE=/tmp/moon-table.gz npm test
 3. 在银月茶会选困难和旅行者后手，记录首次应手耗时。后台切回后检查棋盘，已加载后断网测试落子与刷新，区分宿主缓存与网页缓存。记录系统、客户端版本、包校验值和结果。
 
 来源：[Toy 平台介绍](https://www.bilibili.com/toy/publish) · [官方开发者 FAQ 第 16、19 项](https://www.bilibili.com/opus/1241171666570051585)
+
+### Toy 宿主安全区
+
+在 B 站 Toy 路径或 B 站内嵌窗口中，棋盘、大厅和弹窗共用避开宿主栏的滚动区域。浏览器后台模拟器可能没有容器状态接口；小屏预览会先预留顶部 88、底部 96 CSS px，并叠加系统刘海安全区（同一侧取较大值）。这两个数是布局预留量，真机数值以容器回调为准。独立静态站与普通本地浏览保持原有布局。
+
+官方 FAQ 确认 B 站 App 9.9 起提供容器读取与监听能力，完整 SDK 文档位于需权限的创作后台。适配采用 1.7.0 接口约定：在宿主中检测 `window.toy.isSupport("onContainerChange")`，订阅首次完整状态及后续变化，按 `safeArea.top/right/bottom/left` 的 CSS 像素边距更新布局，卸载时取消订阅。仅在识别出的 B 站 App Toy 环境中异步尝试加载官方 SDK，网页模拟器缺失能力、离线或加载失败时使用预留量。游戏本身不等待 SDK，不监听窗口消息。SDK 的 CDN 地址由平台维护；此处固定的是调用契约。公开核验依据为[官方 FAQ 的容器说明](https://www.bilibili.com/opus/1241171666570051585)和[固定版本的公开接入记录](https://github.com/Mr-Salticidae/zombie-world/blob/7c89e412313d71b176de84bc3e2f7a5fabd286ce/README.md)。
+
+审查新版时，在首页点语言、主题和指南，进入两个游戏页，滚动到最后一项再返回顶部；确认按钮中心没有被顶端胶囊或底栏挡住，指南与新局确认框可滚动关闭。原包在创作后台手机模拟器中已复现遮挡，Hard 后手可正常应手。新版遮挡回归使用本地跨源 iframe 模拟；B 站后台回测和真实 Android/iOS 客户端验收仍待进行。

@@ -1,3 +1,4 @@
+import { installToyLayout } from "./toySafeArea";
 import "./i18n";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
@@ -17,6 +18,10 @@ import orbit from "../../assets/sandrone.ico";
 function App() {
   const { t, i18n } = useTranslation();
   const path = useLocation().pathname;
+  useEffect(installToyLayout, []);
+  useEffect(() => {
+    document.getElementById("app")?.scrollTo(0, 0);
+  }, [path]);
   const [theme, setTheme] = useState(
     read("localStorage", "moon-chess-theme") ?? "dark",
   );
