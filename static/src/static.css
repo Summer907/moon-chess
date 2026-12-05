@@ -1,7 +1,39 @@
-dialog, .game-side-stack details { color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px; }
-dialog { max-width:min(520px,92vw);max-height:85vh; }
-dialog::backdrop { background:#080d19bb; }
-dialog [role=tabpanel] { margin:16px 0; }
-summary { cursor:pointer;font-weight:600; }
-details label, details select { display:block;margin-top:8px; }
-footer { margin:2rem 0;color:var(--muted); }
+dialog,
+.game-side-stack details {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+dialog {
+  max-width: min(520px, 92vw);
+  max-height: 85vh;
+}
+dialog::backdrop {
+  background: #080d19bb;
+}
+dialog [role="tabpanel"] {
+  margin: 16px 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details label,
+details select {
+  display: block;
+  margin-top: 8px;
+}
+footer {
+  margin: 2rem 0;
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  .game-side-stack > details {
+    order: 4;
+  }
+  .play-column > section[aria-label] {
+    order: 3;
+  }
+}
