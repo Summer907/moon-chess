@@ -16,7 +16,7 @@ export class Solver {
       const next = play(s,move);
       if (next.status !== "playing") return {move, outcome: Number(next.status === "won"), plies: 1};
       const child = this.solve(next);
-      return {move, outcome: -child.outcome, plies: child.plies+1};
+      return {move, outcome: -child.outcome || 0, plies: child.plies+1};
     });
   }
   solve(s: Position): Result {
