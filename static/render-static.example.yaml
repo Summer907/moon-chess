@@ -1,0 +1,11 @@
+# Optional separate Static Site. Select this path explicitly when provisioning.
+services:
+  - type: web
+    runtime: static
+    name: moon-chess-static
+    autoDeployTrigger: "off"
+    buildCommand: cd static && npm ci && npm run build
+    staticPublishPath: ./static/dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
