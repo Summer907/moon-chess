@@ -197,8 +197,19 @@ export function Game({ tea }: { tea: boolean }) {
                     <svg
                       className="winning-line"
                       viewBox="0 0 300 300"
+                      preserveAspectRatio="none"
                       aria-hidden="true"
                     >
+                      <defs>
+                        <filter id="winning-line-glow" filterUnits="userSpaceOnUse"
+                          x="-50" y="-50" width="400" height="400">
+                          <feGaussianBlur stdDeviation="4" result="blur" />
+                          <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                          </feMerge>
+                        </filter>
+                      </defs>
                       <line
                         x1={x(victory[0])}
                         y1={y(victory[0])}

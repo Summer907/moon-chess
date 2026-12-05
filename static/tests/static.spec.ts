@@ -172,3 +172,27 @@ test("optional compressed table benchmark", async ({ page }) => {
   expect(result.states).toBe(126730);
   console.log(result);
 });
+
+for (const width of [390, 1366]) {
+  test("winning stroke resolves the board glow at width " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("./#/lunar-orbit");
+    await page.getByRole("button", { name: "关闭规则说明" }).click();
+    for (const cell of [1, 4, 2, 5, 3]) {
+      await page.locator(".game-cell").nth(cell - 1).click();
+    }
+    await expect(page.getByRole("region", { name: "对局结果" })).toContainText("旅行者 胜利");
+    const svg = page.locator(".winning-line");
+    const filter = svg.locator("filter");
+    await expect(page.locator('[id="winning-line-glow"]')).toHaveCount(1);
+    await expect(filter).toHaveAttribute("filterUnits", "userSpaceOnUse");
+    expect(await filter.evaluate(el => ["x","y","width","height"].map(k => el.getAttribute(k)))).toEqual(["-50","-50","400","400"]);
+    await expect(filter.locator("feGaussianBlur")).toHaveAttribute("stdDeviation","4");
+    await expect(filter.locator("feGaussianBlur")).toHaveAttribute("result","blur");
+    expect(await filter.locator("feMerge > feMergeNode").evaluateAll(nodes => nodes.map(n => n.getAttribute("in")))).toEqual(["blur","SourceGraphic"]);
+    expect(await svg.locator("line").evaluate(el => {
+      const match = /^url\(["']?#([^"')]+)["']?\)$/.exec(getComputedStyle(el).filter);
+      return !!match && document.getElementById(match[1]) === el.closest("svg")?.querySelector("filter");
+    })).toBe(true);
+  });
+}
