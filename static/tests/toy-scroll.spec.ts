@@ -128,6 +128,14 @@ for (const mode of ["short iframe", "overlay with SDK", "late SDK"] as const) {
     await lastButton.tap();
     await app.getByRole("button", { name: "关闭规则说明" }).tap();
     await app.locator(".game-cell").first().tap();
+    await app.locator("#history summary").tap();
+    await app.getByRole("button", { name: "查看棋谱" }).tap();
+    const latest = app.locator("#history li").last();
+    await expect(latest).toBeFocused();
+    const entry = (await latest.boundingBox())!;
+    expect(entry.y + entry.height).toBeLessThanOrEqual(
+      (await phone.locator("footer").boundingBox())!.y,
+    );
     await app.getByRole("button", { name: "重新开始" }).click();
     await app.getByRole("button", { name: "开始新局", exact: true }).click();
     await expect(app.locator(".game-cell.has-piece")).toHaveCount(0);

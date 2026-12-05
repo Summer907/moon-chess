@@ -55,6 +55,17 @@ export function Game({ tea }: { tea: boolean }) {
   const [hint, setHint] = useState<number | null>(null);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const historyPanel = useRef<HTMLDetailsElement>(null);
+  function showHistory() {
+    const panel = historyPanel.current;
+    if (!panel) return;
+    panel.open = true;
+    const target =
+      panel.querySelector<HTMLElement>("li:last-child") ??
+      panel.querySelector("summary");
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "center" });
+  }
   const generation = useRef(0);
   const worker = useRef<Worker | null>(null);
   const label = (player: string) =>
@@ -132,7 +143,7 @@ export function Game({ tea }: { tea: boolean }) {
       },
     );
     return (
-      <li key={e.move_number}>
+      <li key={e.move_number} tabIndex={-1}>
         {e.winner
           ? t("game.moveEventWinner", { event, player: label(e.winner) })
           : event}
@@ -153,7 +164,13 @@ export function Game({ tea }: { tea: boolean }) {
       </header>
       <div className="game-main-layout">
         <div className="play-column">
-          <div className="turn-banner" aria-live="polite">
+          <div
+            className="turn-banner"
+            role={s.status === "playing" ? "status" : "region"}
+            aria-label={s.status === "playing" ? undefined : t("game.result")}
+            aria-live="polite"
+            aria-atomic="true"
+          >
             <strong>
               {busy
                 ? t("teaParty.thinking")
@@ -305,24 +322,40 @@ export function Game({ tea }: { tea: boolean }) {
               </div>
             </section>
           </div>
-          <div className="game-actions button-row">
-            <button onClick={() => request("reset")}>{t("ux.restart")}</button>
-            <button
-              disabled={
-                !moves.length || (tea && human === "O" && moves.length === 1)
-              }
-              onClick={() =>
-                dispatch({
-                  undo:
-                    tea &&
-                    moves.length > 1 &&
-                    (moves.length % 2 === 0) === (human === "X")
-                      ? 2
-                      : 1,
-                })
-              }
-            >
-              {t("ux.undo")}
+          <div className="board-tools">
+            <div className="game-actions board-actions">
+              <button
+                disabled={
+                  !moves.length || (tea && human === "O" && moves.length === 1)
+                }
+                onClick={() =>
+                  dispatch({
+                    undo:
+                      tea &&
+                      moves.length > 1 &&
+                      (moves.length % 2 === 0) === (human === "X")
+                        ? 2
+                        : 1,
+                  })
+                }
+              >
+                {t("ux.undo")}
+              </button>
+              <button
+                disabled={busy || s.status !== "playing"}
+                onClick={() => setHint(strategy(s, "medium"))}
+              >
+                {t("ai.hint")}
+              </button>
+              <button aria-controls="history" onClick={showHistory}>
+                {t("ux.viewHistory")}
+              </button>
+            </div>
+            <output aria-live="polite">
+              {hint && t("ai.recommended") + " · " + hint}
+            </output>
+            <button className="restart-action" onClick={() => request("reset")}>
+              {t("ux.restart")}
             </button>
           </div>
           {error && busy && (
@@ -330,28 +363,9 @@ export function Game({ tea }: { tea: boolean }) {
               {t("recovery.ai")}
             </button>
           )}
-          {s.status !== "playing" && (
-            <section aria-label={t("game.result")}>
-              <h2>
-                {t(s.status === "draw" ? "game.draw" : "game.winner", {
-                  player: label(s.turn),
-                })}
-              </h2>
-              <button
-                onClick={() =>
-                  document.getElementById("history")?.scrollIntoView()
-                }
-              >
-                {t("ux.viewHistory")}
-              </button>
-            </section>
-          )}
         </div>
         <aside className="game-side-stack">
           <Panel title={t("game.status")} expanded={s.status !== "playing"}>
-            <p>
-              {t("game.currentPlayer")} · {label(s.turn)}
-            </p>
             <p>
               {t("game.legalMoves")} · {legal(s).join(", ") || t("common.none")}
             </p>
@@ -368,18 +382,22 @@ export function Game({ tea }: { tea: boolean }) {
             </p>
           </Panel>
           <Panel title={t("settings.configuration")}>
-            {(["first", "second"] as const).map((side) => (
-              <label key={side}>
-                <input
-                  type="radio"
-                  checked={pref.travelerSide === side}
-                  onChange={() => request(side)}
-                />
-                {t("settings." + side)}
-              </label>
-            ))}
+            <fieldset className="choice-options seat-options">
+              <legend>{t("settings.side")}</legend>
+              {(["first", "second"] as const).map((side) => (
+                <label key={side}>
+                  <input
+                    type="radio"
+                    name="traveler-side"
+                    checked={pref.travelerSide === side}
+                    onChange={() => request(side)}
+                  />
+                  {t("settings." + side)}
+                </label>
+              ))}
+            </fieldset>
             {tea && (
-              <fieldset className="difficulty-options">
+              <fieldset className="choice-options">
                 <legend>{t("ai.difficulty")}</legend>
                 {(["easy", "medium", "hard"] as const).map((choice) => (
                   <label key={choice}>
@@ -400,12 +418,13 @@ export function Game({ tea }: { tea: boolean }) {
               </fieldset>
             )}
           </Panel>
-          <details>
+          <details className="display-options">
             <summary>{t("settings.display")}</summary>
             {(Object.keys(display) as (keyof typeof display)[]).map((k) => (
               <label key={k}>
                 <input
                   type="checkbox"
+                  role="switch"
                   checked={display[k]}
                   onChange={() =>
                     settings({
@@ -428,19 +447,8 @@ export function Game({ tea }: { tea: boolean }) {
             <p>
               {t("game.realThreats")} · {blocks.join(", ") || t("common.none")}
             </p>
-            <button
-              disabled={busy || s.status !== "playing"}
-              onClick={() => setHint(strategy(s, "medium"))}
-            >
-              {t("ai.hint")}
-            </button>
-            {hint && (
-              <output>
-                {t("ai.recommended")} · {hint}
-              </output>
-            )}
           </Panel>
-          <details open id="history">
+          <details open id="history" ref={historyPanel}>
             <summary>{t("history.title")}</summary>
             {moves.length ? <ol>{history}</ol> : t("history.empty")}
           </details>
