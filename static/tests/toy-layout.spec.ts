@@ -67,7 +67,22 @@ for (const supported of [false, true]) {
         await expect(app.locator("#app")).toHaveCSS("top", "100px");
         await expect(app.locator("#app")).toHaveCSS("left", "10px");
       }
-      const footerLink = app.locator("footer a").last();
+      await expect(app.locator("footer")).toHaveCount(0);
+      await expect(app.locator("nav button")).toHaveCount(2);
+      const background = () =>
+        app
+          .locator("html")
+          .evaluate((el) => getComputedStyle(el).backgroundImage);
+      const dark = await background();
+      expect(dark.match(/linear-gradient/g)).toHaveLength(3);
+      await app.getByRole("button", { name: "设置", exact: true }).click();
+      await app.getByRole("button", { name: "切换到浅色模式" }).click();
+      expect(await background()).not.toBe(dark);
+      await expect(
+        app.getByRole("button", { name: "切换到深色模式" }).locator("svg"),
+      ).toHaveAttribute("data-icon", "moon");
+      await app.getByRole("button", { name: "切换到深色模式" }).click();
+      await app.getByRole("button", { name: "关闭", exact: true }).click();
       for (const route of ["/", "/tea-party", "/lunar-orbit"]) {
         if (route !== "/") {
           await app.locator('a[href="#' + route + '"]').click();
@@ -84,6 +99,18 @@ for (const supported of [false, true]) {
           await reachable(page, button);
         await app.getByRole("button", { name: "查看规则说明" }).click();
         const close = app.getByRole("button", { name: "关闭规则说明" });
+        const tabs = await app.getByRole("tab").evaluateAll((nodes) =>
+          nodes.map((n) => {
+            const { x, y, width, height } = n.getBoundingClientRect();
+            return { x, y, width, height };
+          }),
+        );
+        expect(tabs).toHaveLength(4);
+        expect(tabs[0].width).toBeCloseTo(tabs[1].width, 0);
+        expect(tabs[1].x - tabs[0].x - tabs[0].width).toBeCloseTo(8, 0);
+        expect(tabs[2].y - tabs[0].y - tabs[0].height).toBeCloseTo(8, 0);
+        expect(tabs[3].x).toBe(tabs[1].x);
+        expect(tabs[3].y).toBe(tabs[2].y);
         await reachable(page, close);
         await close.click();
         if (route !== "/") {
@@ -91,7 +118,13 @@ for (const supported of [false, true]) {
           await reachable(page, app.getByRole("radio", { name: "旅行者后手" }));
           await reachable(page, app.getByRole("button", { name: "重新开始" }));
         }
-        await reachable(page, footerLink);
+        await reachable(
+          page,
+          route === "/"
+            ? app.locator(".mode-card--orbit .mode-card__enter")
+            : app.locator("#history summary"),
+        );
+        await expect(app.locator("footer")).toHaveCount(0);
         expect(
           await app.locator("#app").evaluate((el) => el.scrollTop),
         ).toBeGreaterThan(0);
@@ -116,5 +149,7 @@ test("standalone small screen keeps the original viewport", async ({
     /.+/,
   );
   await expect(page.locator("#app")).toHaveCSS("position", "static");
+  await expect(page.locator("footer a")).toHaveCount(2);
+  await expect(page.locator("footer")).toContainText("与游戏官方无关联");
   expect(external).toEqual([]);
 });

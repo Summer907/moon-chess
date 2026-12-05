@@ -201,8 +201,14 @@ export function Game({ tea }: { tea: boolean }) {
                       aria-hidden="true"
                     >
                       <defs>
-                        <filter id="winning-line-glow" filterUnits="userSpaceOnUse"
-                          x="-50" y="-50" width="400" height="400">
+                        <filter
+                          id="winning-line-glow"
+                          filterUnits="userSpaceOnUse"
+                          x="-50"
+                          y="-50"
+                          width="400"
+                          height="400"
+                        >
                           <feGaussianBlur stdDeviation="4" result="blur" />
                           <feMerge>
                             <feMergeNode in="blur" />
@@ -373,25 +379,25 @@ export function Game({ tea }: { tea: boolean }) {
               </label>
             ))}
             {tea && (
-              <select
-                aria-label={t("ai.difficulty")}
-                value={level}
-                onChange={(e) =>
-                  settings({
-                    ...prefs,
-                    teaParty: {
-                      ...prefs.teaParty,
-                      aiLevel: e.target.value as typeof level,
-                    },
-                  })
-                }
-              >
-                {["easy", "medium", "hard"].map((l) => (
-                  <option key={l} value={l}>
-                    {t("difficulty." + l)}
-                  </option>
+              <fieldset className="difficulty-options">
+                <legend>{t("ai.difficulty")}</legend>
+                {(["easy", "medium", "hard"] as const).map((choice) => (
+                  <label key={choice}>
+                    <input
+                      type="radio"
+                      name="ai-level"
+                      checked={level === choice}
+                      onChange={() =>
+                        settings({
+                          ...prefs,
+                          teaParty: { ...prefs.teaParty, aiLevel: choice },
+                        })
+                      }
+                    />
+                    {t("difficulty." + choice)}
+                  </label>
                 ))}
-              </select>
+              </fieldset>
             )}
           </Panel>
           <details>

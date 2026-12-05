@@ -20,7 +20,7 @@ function bilibiliHost(value: string) {
   }
 }
 
-export function installToyLayout() {
+export function isToyHost() {
   const hosted =
     bilibiliHost(location.href) && location.pathname.startsWith("/toy/");
   const embedded =
@@ -28,7 +28,11 @@ export function installToyLayout() {
     [document.referrer, ...Array.from(location.ancestorOrigins ?? [])].some(
       bilibiliHost,
     );
-  if (!hosted && !embedded) return;
+  return hosted || embedded;
+}
+
+export function installToyLayout() {
+  if (!isToyHost()) return;
   const root = document.documentElement;
   root.dataset.toyLayout = "fallback";
   const sdkWindow = window as Window & { toy?: ToySdk };

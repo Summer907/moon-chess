@@ -1,4 +1,4 @@
-import { installToyLayout } from "./toySafeArea";
+import { installToyLayout, isToyHost } from "./toySafeArea";
 import "./i18n";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
@@ -25,6 +25,8 @@ function App() {
   const [theme, setTheme] = useState(
     read("localStorage", "moon-chess-theme") ?? "dark",
   );
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [toyHost] = useState(isToyHost);
   const [guide, setGuide] = useState(false);
   const [tab, setTab] = useState(0);
   const tabs = ["quick", "rules", "modes", "markers"];
@@ -62,50 +64,87 @@ function App() {
   const chinese = i18n.language === "zh-CN";
   return (
     <main className="app-shell">
-      <nav className="app-nav">
+      <nav className="app-nav" aria-label={t("nav.navigation")}>
         <div className="app-nav-actions">
           <button
-            className="nav-icon-button"
+            aria-haspopup="dialog"
             aria-label={t("nav.guide")}
+            title={t("nav.guide")}
             onClick={() => setGuide(true)}
           >
-            ?
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 18.5A2.5 2.5 0 0 1 7.5 16H19M5 18.5v-13A2.5 2.5 0 0 1 7.5 3H19v18H7.5A2.5 2.5 0 0 1 5 18.5ZM8 7h8M8 11h6" />
+            </svg>
           </button>
           <button
-            className="nav-icon-button"
-            aria-label={t(theme === "dark" ? "nav.light" : "nav.dark")}
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-haspopup="dialog"
+            aria-label={t("nav.settings")}
+            title={t("nav.settings")}
+            onClick={() => setSettingsOpen(true)}
           >
-            ☼
-          </button>
-          <button
-            className="nav-icon-button"
-            aria-label={t(
-              chinese ? "common.switchToEnglish" : "common.switchToChinese",
-            )}
-            onClick={() => {
-              const lng = chinese ? "en-US" : "zh-CN";
-              save("localStorage", "moon-chess-locale-v1", lng);
-              void i18n.changeLanguage(lng);
-            }}
-          >
-            {chinese ? "EN" : "中"}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h6m5 0h5M4 17h10m5 0h1" />
+              <circle cx="12.5" cy="7" r="2.5" />
+              <circle cx="16.5" cy="17" r="2.5" />
+            </svg>
           </button>
         </div>
       </nav>
+      {settingsOpen && (
+        <Dialog title={t("nav.settings")} close={() => setSettingsOpen(false)}>
+          <div className="settings-actions">
+            <button
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                data-icon={theme === "dark" ? "sun" : "moon"}
+              >
+                {theme === "dark" ? (
+                  <>
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4" />
+                  </>
+                ) : (
+                  <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />
+                )}
+              </svg>
+              {t(theme === "dark" ? "nav.light" : "nav.dark")}
+            </button>
+            <button
+              onClick={() => {
+                const lng = chinese ? "en-US" : "zh-CN";
+                save("localStorage", "moon-chess-locale-v1", lng);
+                void i18n.changeLanguage(lng);
+              }}
+            >
+              {t(chinese ? "common.switchToEnglish" : "common.switchToChinese")}
+            </button>
+            <button onClick={() => setSettingsOpen(false)}>
+              {t("guide.close")}
+            </button>
+          </div>
+        </Dialog>
+      )}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/tea-party" element={<Game key="tea" tea />} />
         <Route path="/lunar-orbit" element={<Game key="orbit" tea={false} />} />
       </Routes>
-      <footer>
-        <a href="https://github.com/Summer907/moon-chess">{t("nav.github")}</a>{" "}
-        · <a href="https://space.bilibili.com/11712386">{t("nav.bilibili")}</a>
-        <p>{t("footer.disclaimer")}</p>
-      </footer>
+      {!toyHost && (
+        <footer>
+          <a href="https://github.com/Summer907/moon-chess">
+            {t("nav.github")}
+          </a>{" "}
+          ·{" "}
+          <a href="https://space.bilibili.com/11712386">{t("nav.bilibili")}</a>
+          <p>{t("footer.disclaimer")}</p>
+        </footer>
+      )}
       {guide && (
         <Dialog title={t("guide.title")} close={close}>
-          <div role="tablist">
+          <div role="tablist" aria-label={t("guide.content")}>
             {tabs.map((name, i) => (
               <button
                 key={name}

@@ -72,3 +72,110 @@ footer {
   );
   overflow: auto;
 }
+
+/* The Toy scrollport is fixed, so the body can have zero content height.
+   Paint the shared Vue theme on the viewport, behind both the scrollport and insets. */
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+:root[data-toy-layout] {
+  background: var(--page-bg);
+}
+[data-toy-layout] body {
+  background: transparent;
+}
+.app-nav-actions {
+  gap: 2px;
+}
+.app-nav-actions button {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+}
+.app-nav-actions button:hover,
+.app-nav-actions button:focus-visible {
+  color: var(--text);
+  border-color: var(--line);
+}
+.app-nav-actions svg,
+.settings-actions svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.settings-actions {
+  display: grid;
+  gap: 8px;
+}
+.settings-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+dialog {
+  background: #122944;
+}
+:root[data-theme="light"] dialog {
+  background: #f5faff;
+}
+dialog [role="tablist"] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+dialog [role="tab"] {
+  padding: 6px 8px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+dialog [role="tab"][aria-selected="true"] {
+  background: var(--raised);
+  border-color: var(--line);
+  color: var(--text);
+}
+@media (max-width: 600px) {
+  dialog [role="tablist"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.difficulty-options {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  margin: 12px 0 0;
+  border: 0;
+}
+.difficulty-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  cursor: pointer;
+}
+.difficulty-options label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--raised);
+}
+.difficulty-options input {
+  accent-color: var(--accent);
+}
+.mode-card__illustration--orbit svg {
+  color: var(--muted);
+  opacity: 0.8;
+}

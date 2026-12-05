@@ -50,9 +50,30 @@ export function Home() {
             className="mode-card__illustration mode-card__illustration--orbit"
             aria-hidden="true"
           >
-            <span></span>
-            <span></span>
-            <span></span>
+            <svg
+              viewBox="0 0 104 50"
+              width="104"
+              height="50"
+              fill="none"
+              aria-hidden="true"
+            >
+              <ellipse
+                cx="51"
+                cy="25"
+                rx="44"
+                ry="12"
+                transform="rotate(-16 51 25)"
+                stroke="currentColor"
+                opacity=".35"
+              />
+              <path
+                d="M22 24a8 8 0 1 0 8 10 8 8 0 0 1-8-10Z"
+                fill="currentColor"
+              />
+              <circle cx="51" cy="25" r="7" stroke="currentColor" />
+              <path d="M51 18a7 7 0 0 1 0 14Z" fill="currentColor" />
+              <circle cx="82" cy="13" r="4.5" fill="currentColor" />
+            </svg>
           </div>
           <p className="mode-card__kicker">{t("home.free")}</p>
           <h2>{t("home.orbitTitle")}</h2>

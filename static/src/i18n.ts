@@ -18,9 +18,10 @@ export function save(
     window[store].setItem(key, value);
   } catch {}
 }
-function localRules(pack: typeof zhCN, label: string) {
+function localRules(pack: typeof zhCN, label: string, settings: string) {
   return {
     ...pack,
+    nav: { ...pack.nav, settings },
     home: { ...pack.home, backend: label },
     analysis: { ...pack.analysis, backend: label },
   };
@@ -32,8 +33,10 @@ void i18n.use(initReactI18next).init({
   lng: lang,
   fallbackLng: "zh-CN",
   resources: {
-    "zh-CN": { translation: localRules(zhCN, "本地规则分析") },
-    "en-US": { translation: localRules(enUS, "Local rule analysis") },
+    "zh-CN": { translation: localRules(zhCN, "本地规则分析", "设置") },
+    "en-US": {
+      translation: localRules(enUS, "Local rule analysis", "Settings"),
+    },
   },
   interpolation: { prefix: "{", suffix: "}", escapeValue: false },
 });

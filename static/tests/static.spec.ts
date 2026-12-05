@@ -34,12 +34,20 @@ for (const width of [390, 1366])
     await page.getByRole("link", { name: "进入银月茶会 AI 对战" }).click();
     if (width === 390)
       await page.getByText("对弈配置", { exact: true }).click();
-    await page.getByRole("combobox").selectOption("hard");
+    await page.getByRole("radio", { name: "霜月 · 困难" }).check();
     await page.getByRole("radio", { name: "旅行者后手" }).check();
     await expect(page.getByText("已落 1 / 14 手")).toBeVisible();
+    await expect(page.locator(".game-cell").first()).toHaveClass(/has-piece/);
     await page.locator(".game-cell:enabled").first().click();
     await expect(page.getByText("已落 3 / 14 手")).toBeVisible();
+    await page.getByRole("button", { name: "设置", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "切换到浅色模式" }).locator("svg"),
+    ).toHaveAttribute("data-icon", "sun");
     await page.getByRole("button", { name: "切换到浅色模式" }).click();
+    await expect(
+      page.getByRole("button", { name: "切换到深色模式" }).locator("svg"),
+    ).toHaveAttribute("data-icon", "moon");
     await page.getByRole("button", { name: "切换到英语" }).click();
     expect(await page.locator("html").getAttribute("lang")).toBe("en-US");
     expect(
@@ -131,7 +139,7 @@ test("Android touch viewport in an embedded frame without service workers", asyn
   const frame = page.frameLocator("iframe");
   await frame.getByRole("button", { name: "关闭规则说明" }).tap();
   await frame.getByText("对弈配置", { exact: true }).tap();
-  await frame.getByRole("combobox").selectOption("hard");
+  await frame.getByRole("radio", { name: "霜月 · 困难" }).check();
   await frame.locator(".game-cell").nth(4).tap();
   await expect(frame.getByText("已落 2 / 14 手")).toBeVisible();
   await context.close();
@@ -174,25 +182,55 @@ test("optional compressed table benchmark", async ({ page }) => {
 });
 
 for (const width of [390, 1366]) {
-  test("winning stroke resolves the board glow at width " + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto("./#/lunar-orbit");
-    await page.getByRole("button", { name: "关闭规则说明" }).click();
-    for (const cell of [1, 4, 2, 5, 3]) {
-      await page.locator(".game-cell").nth(cell - 1).click();
-    }
-    await expect(page.getByRole("region", { name: "对局结果" })).toContainText("旅行者 胜利");
-    const svg = page.locator(".winning-line");
-    const filter = svg.locator("filter");
-    await expect(page.locator('[id="winning-line-glow"]')).toHaveCount(1);
-    await expect(filter).toHaveAttribute("filterUnits", "userSpaceOnUse");
-    expect(await filter.evaluate(el => ["x","y","width","height"].map(k => el.getAttribute(k)))).toEqual(["-50","-50","400","400"]);
-    await expect(filter.locator("feGaussianBlur")).toHaveAttribute("stdDeviation","4");
-    await expect(filter.locator("feGaussianBlur")).toHaveAttribute("result","blur");
-    expect(await filter.locator("feMerge > feMergeNode").evaluateAll(nodes => nodes.map(n => n.getAttribute("in")))).toEqual(["blur","SourceGraphic"]);
-    expect(await svg.locator("line").evaluate(el => {
-      const match = /^url\(["']?#([^"')]+)["']?\)$/.exec(getComputedStyle(el).filter);
-      return !!match && document.getElementById(match[1]) === el.closest("svg")?.querySelector("filter");
-    })).toBe(true);
-  });
+  test(
+    "winning stroke resolves the board glow at width " + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("./#/lunar-orbit");
+      await page.getByRole("button", { name: "关闭规则说明" }).click();
+      for (const cell of [1, 4, 2, 5, 3]) {
+        await page
+          .locator(".game-cell")
+          .nth(cell - 1)
+          .click();
+      }
+      await expect(
+        page.getByRole("region", { name: "对局结果" }),
+      ).toContainText("旅行者 胜利");
+      const svg = page.locator(".winning-line");
+      const filter = svg.locator("filter");
+      await expect(page.locator('[id="winning-line-glow"]')).toHaveCount(1);
+      await expect(filter).toHaveAttribute("filterUnits", "userSpaceOnUse");
+      expect(
+        await filter.evaluate((el) =>
+          ["x", "y", "width", "height"].map((k) => el.getAttribute(k)),
+        ),
+      ).toEqual(["-50", "-50", "400", "400"]);
+      await expect(filter.locator("feGaussianBlur")).toHaveAttribute(
+        "stdDeviation",
+        "4",
+      );
+      await expect(filter.locator("feGaussianBlur")).toHaveAttribute(
+        "result",
+        "blur",
+      );
+      expect(
+        await filter
+          .locator("feMerge > feMergeNode")
+          .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("in"))),
+      ).toEqual(["blur", "SourceGraphic"]);
+      expect(
+        await svg.locator("line").evaluate((el) => {
+          const match = /^url\(["']?#([^"')]+)["']?\)$/.exec(
+            getComputedStyle(el).filter,
+          );
+          return (
+            !!match &&
+            document.getElementById(match[1]) ===
+              el.closest("svg")?.querySelector("filter")
+          );
+        }),
+      ).toBe(true);
+    },
+  );
 }
