@@ -38,7 +38,7 @@ footer {
   }
 }
 
-/* Only Toy's overlay host clips the scrollport. Body padding alone scrolls away. */
+/* Toy may overlay its interaction bar or place it below the game iframe. */
 @media (max-width: 900px), (max-height: 520px) {
   :root[data-toy-layout="fallback"] {
     --toy-top: 88px;
@@ -57,7 +57,10 @@ footer {
 }
 [data-toy-layout] #app {
   position: fixed;
-  inset: var(--toy-insets);
+  inset: var(--inset-top) var(--inset-right) 0 var(--inset-left);
+  /* Keep the whole iframe scrollable. Only the last content needs clearance. */
+  padding-bottom: var(--inset-bottom);
+  scroll-padding-bottom: var(--inset-bottom);
   overflow: auto;
   overscroll-behavior: contain;
 }
