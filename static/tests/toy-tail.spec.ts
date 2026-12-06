@@ -33,27 +33,11 @@ for (const width of [320, 375]) {
         (await page.locator("footer").boundingBox())!.y - item.y - item.height
       );
     };
-    const initialEdge = await html.evaluate(
-      () =>
-        new Promise((resolve) => {
-          const edge = document.querySelector(".toy-preview-edge");
-          if (!edge) return resolve("conservative fallback");
-          const options = { trackVisibility: true, delay: 120 };
-          const observer = new IntersectionObserver(([entry]) => {
-            observer.disconnect();
-            resolve({
-              ratio: entry.intersectionRatio,
-              visible: (
-                entry as IntersectionObserverEntry & { isVisible: boolean }
-              ).isVisible,
-              rect: entry.intersectionRect.toJSON(),
-              bounds: entry.boundingClientRect.toJSON(),
-            });
-          }, options);
-          observer.observe(edge);
-        }),
-    );
-    console.log("desktop bottom edge", initialEdge);
+    // A real pointer at the iframe edge also confirms exposure in compositors
+    // which decline to certify cross-origin visibility automatically.
+    await app.locator(".toy-preview-edge").waitFor({ state: "attached" });
+    const frame = (await page.locator("iframe").boundingBox())!;
+    await page.mouse.move(frame.x + width / 2, frame.y + frame.height - 2);
     await expect(html).toHaveAttribute("data-toy-clear-edge", "");
     await expect
       .poll(async () => Math.abs((await measuredGap(".mode-card--orbit")) - 20))
@@ -79,6 +63,7 @@ for (const width of [320, 375]) {
     await app.locator(".mode-card--orbit").click();
     await app.getByRole("button", { name: "关闭规则说明" }).click();
     await app.locator(".game-cell").first().click();
+    await page.mouse.move(frame.x + width / 2, frame.y + frame.height - 2);
     expect(await html.evaluate(() => document.title)).toBe("月亮棋模拟器");
     await expect
       .poll(async () => Math.abs((await measuredGap("#history")) - 20))

@@ -59,8 +59,25 @@ function observeDesktopPreview(root: HTMLElement) {
       visible === true && entry.intersectionRatio === 1,
     );
   }, options);
+  // Cross-process frames can conservatively report isVisible=false even with a
+  // fully exposed edge. A real pointer reaching that edge is positive evidence.
+  const reset = () => root.removeAttribute("data-toy-clear-edge");
+  const pointerAtEdge = (event: PointerEvent) => {
+    if (
+      event.isTrusted &&
+      event.pointerType === "mouse" &&
+      event.clientY >= innerHeight - 3 &&
+      event.clientX > 24 &&
+      event.clientX < innerWidth - 24
+    )
+      root.setAttribute("data-toy-clear-edge", "");
+  };
+  window.addEventListener("pointermove", pointerAtEdge, { passive: true });
+  window.addEventListener("resize", reset);
   observer.observe(edge);
   return () => {
+    window.removeEventListener("resize", reset);
+    window.removeEventListener("pointermove", pointerAtEdge);
     observer.disconnect();
     edge.remove();
     root.removeAttribute("data-toy-clear-edge");
