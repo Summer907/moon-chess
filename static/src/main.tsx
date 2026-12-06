@@ -50,9 +50,10 @@ function App() {
   }, [path]);
   useEffect(() => {
     const index = path === "/tea-party" ? 1 : path === "/lunar-orbit" ? 2 : 0;
-    document.title = t(
-      ["meta.moonHall", "meta.teaParty", "meta.lunarOrbit"][index],
-    );
+    if (!toyHost)
+      document.title = t(
+        ["meta.moonHall", "meta.teaParty", "meta.lunarOrbit"][index],
+      );
     document.documentElement.lang = i18n.language;
     const link =
       document.querySelector<HTMLLinkElement>("link[rel=icon]") ??
@@ -60,7 +61,7 @@ function App() {
     link.rel = "icon";
     link.href = [home, tea, orbit][index];
     document.head.append(link);
-  }, [path, t, i18n.language]);
+  }, [path, t, i18n.language, toyHost]);
   const chinese = i18n.language === "zh-CN";
   return (
     <main className="app-shell">

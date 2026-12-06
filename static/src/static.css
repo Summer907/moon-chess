@@ -55,6 +55,23 @@ footer {
   --toy-insets: var(--inset-top) var(--inset-right) var(--inset-bottom)
     var(--inset-left);
 }
+/* A positive browser hit-visibility result is only used before SDK data. */
+:root[data-toy-layout="fallback"][data-toy-clear-edge] {
+  --toy-bottom: 0px;
+}
+.toy-preview-edge {
+  position: fixed;
+  inset: auto 0 0;
+  height: 1px;
+  pointer-events: none;
+  z-index: 1;
+}
+[data-toy-layout] .app-shell {
+  padding-bottom: 20px;
+}
+[data-toy-layout] .moon-hall {
+  margin-bottom: 0;
+}
 [data-toy-layout] #app {
   position: fixed;
   inset: var(--inset-top) var(--inset-right) 0 var(--inset-left);

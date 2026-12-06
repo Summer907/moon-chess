@@ -31,11 +31,46 @@ export function isToyHost() {
   return hosted || embedded;
 }
 
+// Visibility tracking checks occlusion by browser-painted elements in ancestor
+// frames. It cannot see native app chrome, so only use it in desktop embeds.
+function observeDesktopPreview(root: HTMLElement) {
+  if (
+    window.parent === window ||
+    navigator.maxTouchPoints > 0 ||
+    !matchMedia("(hover: hover) and (pointer: fine)").matches ||
+    typeof IntersectionObserverEntry === "undefined" ||
+    !("isVisible" in IntersectionObserverEntry.prototype)
+  )
+    return;
+
+  const edge = document.createElement("span");
+  edge.className = "toy-preview-edge";
+  edge.setAttribute("aria-hidden", "true");
+  document.body.append(edge);
+  const options = { threshold: 1, trackVisibility: true, delay: 120 };
+  const observer = new IntersectionObserver(([entry]) => {
+    const visible = (
+      entry as IntersectionObserverEntry & { isVisible?: boolean }
+    ).isVisible;
+    root.toggleAttribute(
+      "data-toy-clear-edge",
+      visible === true && entry.intersectionRatio === 1,
+    );
+  }, options);
+  observer.observe(edge);
+  return () => {
+    observer.disconnect();
+    edge.remove();
+    root.removeAttribute("data-toy-clear-edge");
+  };
+}
+
 export function installToyLayout() {
   if (!isToyHost()) return;
   const root = document.documentElement;
   root.dataset.toyLayout = "fallback";
   const sdkWindow = window as Window & { toy?: ToySdk };
+  const stopPreview = !sdkWindow.toy && observeDesktopPreview(root);
   let active = true;
   let unsubscribe: (() => void) | undefined;
   let script: HTMLScriptElement | undefined;
@@ -81,6 +116,7 @@ export function installToyLayout() {
   }
   return () => {
     active = false;
+    if (stopPreview) stopPreview();
     unsubscribe?.();
     script?.remove();
     delete root.dataset.toyLayout;

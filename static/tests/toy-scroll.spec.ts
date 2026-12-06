@@ -120,6 +120,11 @@ for (const mode of ["short iframe", "overlay with SDK", "late SDK"] as const) {
       el.scrollTop = el.scrollHeight;
     });
     const last = app.locator(".mode-card--orbit");
+    if (mode !== "short iframe") {
+      const card = (await last.boundingBox())!;
+      const bar = (await phone.locator("footer").boundingBox())!;
+      expect(Math.abs(bar.y - card.y - card.height - 20)).toBeLessThan(2);
+    }
     const lastButton = last.locator(".mode-card__enter");
     const box = (await lastButton.boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(
