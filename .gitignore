@@ -16,3 +16,6 @@ docs/
 frontend/test-results/
 frontend/playwright-report/
 artifacts/
+
+static/test-results/
+static/playwright-report/
