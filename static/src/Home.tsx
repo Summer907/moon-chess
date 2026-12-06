@@ -88,31 +88,39 @@ export function Home() {
             aria-hidden="true"
           >
             <svg viewBox="0 0 166 98">
-              <g transform="rotate(-20 106 40)">
-                <ellipse
-                  cx="108"
-                  cy="43"
-                  rx="85"
-                  ry="19"
-                  stroke="var(--orbit-stroke, #97b9d8)"
-                  strokeWidth="1.25"
-                  opacity=".53"
+              <defs>
+                <radialGradient
+                  id="orbit-trace"
+                  gradientUnits="userSpaceOnUse"
+                  cx="124"
+                  cy="33"
+                  r="108"
+                >
+                  <stop
+                    stopColor="var(--orbit-stroke, #97b9d8)"
+                    stopOpacity=".72"
+                  />
+                  <stop
+                    offset="1"
+                    stopColor="var(--orbit-stroke, #97b9d8)"
+                    stopOpacity="0"
+                  />
+                </radialGradient>
+              </defs>
+              <g stroke="url(#orbit-trace)" strokeLinecap="round">
+                <path
+                  d="M8 91 Q54 38 113 36 M137 33 Q158 27 178 9"
+                  strokeWidth="1.3"
                 />
-                <ellipse
-                  cx="108"
-                  cy="46"
-                  rx="93"
-                  ry="23"
-                  stroke="#7895b3"
-                  strokeWidth=".7"
-                  opacity=".22"
-                />
+                <path d="M35 95 Q78 60 134 51 Q160 46 181 30" opacity=".55" />
               </g>
               <path
-                d="M109 8a24 24 0 1 0 22 34 26 26 0 0 1-22-34Z"
+                d="M125 14a14 14 0 1 0 12 19 15 15 0 0 1-12-19Z"
                 fill="var(--moon-fill, #91afc8)"
-                stroke="#c1d7e8"
-                strokeWidth=".9"
+                fillOpacity=".34"
+                stroke="var(--orbit-stroke, #b0c6dc)"
+                strokeOpacity=".8"
+                strokeWidth="1.2"
               />
             </svg>
           </div>
