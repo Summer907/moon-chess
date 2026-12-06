@@ -33,15 +33,27 @@ for (const width of [320, 375]) {
         (await page.locator("footer").boundingBox())!.y - item.y - item.height
       );
     };
-    console.log(
-      "desktop frame capabilities",
-      await html.evaluate(() => ({
-        hover: matchMedia("(hover:hover) and (pointer:fine)").matches,
-        touch: navigator.maxTouchPoints,
-        tracks: "isVisible" in IntersectionObserverEntry.prototype,
-        edge: !!document.querySelector(".toy-preview-edge"),
-      })),
+    const initialEdge = await html.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const edge = document.querySelector(".toy-preview-edge");
+          if (!edge) return resolve("conservative fallback");
+          const options = { trackVisibility: true, delay: 120 };
+          const observer = new IntersectionObserver(([entry]) => {
+            observer.disconnect();
+            resolve({
+              ratio: entry.intersectionRatio,
+              visible: (
+                entry as IntersectionObserverEntry & { isVisible: boolean }
+              ).isVisible,
+              rect: entry.intersectionRect.toJSON(),
+              bounds: entry.boundingClientRect.toJSON(),
+            });
+          }, options);
+          observer.observe(edge);
+        }),
     );
+    console.log("desktop bottom edge", initialEdge);
     await expect(html).toHaveAttribute("data-toy-clear-edge", "");
     await expect
       .poll(async () => Math.abs((await measuredGap(".mode-card--orbit")) - 20))

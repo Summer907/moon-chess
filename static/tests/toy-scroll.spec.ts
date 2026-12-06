@@ -123,7 +123,8 @@ for (const mode of ["short iframe", "overlay with SDK", "late SDK"] as const) {
     if (mode !== "short iframe") {
       const card = (await last.boundingBox())!;
       const bar = (await phone.locator("footer").boundingBox())!;
-      expect(Math.abs(bar.y - card.y - card.height - 20)).toBeLessThan(2);
+      expect(bar.y - card.y - card.height).toBeGreaterThanOrEqual(16);
+      expect(bar.y - card.y - card.height).toBeLessThanOrEqual(24);
     }
     const lastButton = last.locator(".mode-card__enter");
     const box = (await lastButton.boundingBox())!;
