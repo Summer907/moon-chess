@@ -21,17 +21,48 @@ export function Home() {
             className="mode-card__illustration mode-card__illustration--tea"
             aria-hidden="true"
           >
-            <svg viewBox="0 0 104 50" aria-hidden="true">
-              <circle cx="34" cy="21" r="14" className="tea-circle" />
-              <rect
-                x="48"
-                y="15"
-                width="27"
-                height="27"
-                rx="6"
-                transform="rotate(-10 61.5 28.5)"
-                className="tea-square"
-              />
+            <svg viewBox="0 0 166 98" preserveAspectRatio="xMaxYMin slice">
+              <defs>
+                <linearGradient id="tea-board-wash" x1="0" x2="1" y1="1" y2="0">
+                  <stop stopColor="#55647f" stopOpacity="0" />
+                  <stop offset="1" stopColor="#b1a7da" stopOpacity=".22" />
+                </linearGradient>
+              </defs>
+              <g transform="matrix(.91,-.35,.66,.59,10,49)">
+                <rect
+                  x="0"
+                  y="0"
+                  width="148"
+                  height="80"
+                  rx="4"
+                  fill="url(#tea-board-wash)"
+                  stroke="#b1a7da"
+                  strokeOpacity=".23"
+                />
+                <path
+                  d="M0 26h148M0 53h148M32 0v80M64 0v80M96 0v80M128 0v80"
+                  stroke="var(--grid-stroke, #a6b8d7)"
+                  opacity=".32"
+                />
+                <circle
+                  cx="48"
+                  cy="36"
+                  r="13"
+                  fill="#876e8a"
+                  stroke="#e4b8cf"
+                  strokeWidth="1.6"
+                />
+                <rect
+                  x="69"
+                  y="8"
+                  width="22"
+                  height="22"
+                  rx="5"
+                  fill="#736b8e"
+                  stroke="#c7b7dc"
+                  strokeWidth="1.6"
+                />
+              </g>
             </svg>
           </div>
           <p className="mode-card__kicker">{t("home.ai")}</p>
@@ -56,23 +87,33 @@ export function Home() {
             className="mode-card__illustration mode-card__illustration--orbit"
             aria-hidden="true"
           >
-            <svg viewBox="0 0 104 50" aria-hidden="true">
-              <ellipse
-                cx="52"
-                cy="25"
-                rx="38"
-                ry="11"
-                transform="rotate(-16 52 25)"
-                opacity=".44"
-              />
-              <path d="M28 24a7 7 0 1 0 8 9 8 8 0 0 1-8-9Z" />
-              <circle cx="53" cy="25" r="6" />
+            <svg viewBox="0 0 166 98">
+              <g transform="rotate(-20 106 40)">
+                <ellipse
+                  cx="108"
+                  cy="43"
+                  rx="85"
+                  ry="19"
+                  stroke="var(--orbit-stroke, #97b9d8)"
+                  strokeWidth="1.25"
+                  opacity=".53"
+                />
+                <ellipse
+                  cx="108"
+                  cy="46"
+                  rx="93"
+                  ry="23"
+                  stroke="#7895b3"
+                  strokeWidth=".7"
+                  opacity=".22"
+                />
+              </g>
               <path
-                d="M53 19a6 6 0 0 1 0 12Z"
-                fill="currentColor"
-                opacity=".55"
+                d="M109 8a24 24 0 1 0 22 34 26 26 0 0 1-22-34Z"
+                fill="var(--moon-fill, #91afc8)"
+                stroke="#c1d7e8"
+                strokeWidth=".9"
               />
-              <circle cx="76" cy="14" r="4" fill="currentColor" />
             </svg>
           </div>
           <p className="mode-card__kicker">{t("home.free")}</p>
