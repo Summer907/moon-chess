@@ -63,8 +63,7 @@ footer {
   position: fixed;
   inset: auto 24px 1px;
   height: 2px;
-  background: var(--surface);
-  pointer-events: none;
+  background: transparent;
   z-index: 1;
 }
 [data-toy-layout] .app-shell {

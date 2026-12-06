@@ -46,7 +46,9 @@ function observeDesktopPreview(root: HTMLElement) {
   const edge = document.createElement("span");
   edge.className = "toy-preview-edge";
   edge.setAttribute("aria-hidden", "true");
-  document.body.append(edge);
+  // Keep this hit-testable sample inside the game scrollport. Some compositors
+  // cannot certify visibility for targets omitted from hit testing.
+  document.getElementById("app")!.append(edge);
   const options = { threshold: 1, trackVisibility: true, delay: 120 };
   const observer = new IntersectionObserver(([entry]) => {
     const visible = (
