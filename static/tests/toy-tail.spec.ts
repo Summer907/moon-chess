@@ -33,6 +33,15 @@ for (const width of [320, 375]) {
         (await page.locator("footer").boundingBox())!.y - item.y - item.height
       );
     };
+    console.log(
+      "desktop frame capabilities",
+      await html.evaluate(() => ({
+        hover: matchMedia("(hover:hover) and (pointer:fine)").matches,
+        touch: navigator.maxTouchPoints,
+        tracks: "isVisible" in IntersectionObserverEntry.prototype,
+        edge: !!document.querySelector(".toy-preview-edge"),
+      })),
+    );
     await expect(html).toHaveAttribute("data-toy-clear-edge", "");
     await expect
       .poll(async () => Math.abs((await measuredGap(".mode-card--orbit")) - 20))

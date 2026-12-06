@@ -5,6 +5,8 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:4197/dist/",
     locale: "zh-CN",
+    // Exercise visibility tracking and cross-frame hit testing in the full browser.
+    channel: "chromium",
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {
